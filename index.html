@@ -1,0 +1,277 @@
+<!DOCTYPE html>
+<html lang="sk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Dekton Samples</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+    --cell-bg: rgba(255,255,255,0.18);
+    --text-color: black;
+    --title-color: black;
+}
+
+body.dark {
+    --cell-bg: rgba(0,0,0,0.35);
+    --text-color: white;
+    --title-color: white;
+}
+
+body {
+    margin: 0;
+    font-family: Inter, sans-serif;
+    background-image: url('https://assetstools.cosentino.com/api/v1/bynder/color/RCK/detalle/RCK-thumb.jpg?w=988&h=868&q=80,format&fit=crop&auto=format');
+    background-size: cover;
+    background-position: center;
+    background-attachment: fixed;
+    color: var(--text-color);
+}
+
+.container {
+    max-width: 720px;
+    margin: auto;
+    padding: 14px;
+}
+
+/* TOP BAR */
+
+.top-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.reset-btn {
+    background: rgba(255,0,0,0.18);
+    border: 1px solid rgba(255,0,0,0.35);
+    padding: 6px 10px;
+    border-radius: 10px;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+
+.mode-toggle {
+    background: rgba(255,255,255,0.25);
+    padding: 5px 10px;
+    border-radius: 12px;
+    font-size: 13px;
+    cursor: pointer;
+    backdrop-filter: blur(6px);
+}
+
+/* TITLE */
+
+.title {
+    text-align: center;
+    font-size: 26px;
+    font-weight: 600;
+    margin: 10px 0 14px 0;
+    color: var(--title-color);
+    backdrop-filter: blur(10px);
+    text-shadow: 0 4px 10px rgba(0,0,0,0.35);
+}
+
+/* PARTNER */
+
+.partner-wrap {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 10px;
+}
+
+.partner {
+    width: 160px;
+    padding: 10px;
+    border-radius: 10px;
+    border: 1px solid black;
+    background: var(--cell-bg);
+    backdrop-filter: blur(6px);
+    font-size: 14px;
+}
+
+/* GRID */
+
+.grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 6px;
+}
+
+/* PRODUCT CELL */
+
+.product {
+    background: var(--cell-bg);
+    padding: 10px 6px;
+    border-radius: 10px;
+    text-align: center;
+    cursor: pointer;
+    font-size: 13px;
+    font-weight: 600;
+    backdrop-filter: blur(6px);
+    border: 1px solid black;
+    transition: 0.2s;
+}
+
+.product.checked {
+    background: rgba(22,163,74,0.75);
+    color: white;
+}
+
+/* NOTE */
+
+.note {
+    grid-column: span 4;
+    margin-top: 10px;
+    padding: 10px;
+    border-radius: 12px;
+    border: 1px solid black;
+    background: var(--cell-bg);
+    backdrop-filter: blur(6px);
+    font-size: 14px;
+    resize: none;
+    height: 140px;
+    box-sizing: border-box;
+}
+
+/* FINISH */
+
+.finish-wrap {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 10px;
+}
+
+.finish {
+    background: rgba(22,163,74,0.85);
+    border: none;
+    padding: 10px 20px;
+    border-radius: 12px;
+    font-size: 14px;
+    font-weight: 600;
+    cursor: pointer;
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <div class="top-bar">
+        <button class="reset-btn" onclick="resetAll()">Reset</button>
+        <div class="mode-toggle" onclick="toggleMode()">L / D</div>
+    </div>
+
+    <div class="title">Dekton Samples</div>
+
+    <div class="partner-wrap">
+        <input id="partner" class="partner" placeholder="Partner">
+    </div>
+
+    <div class="grid" id="list"></div>
+
+    <textarea id="note" class="note" placeholder="Poznámka"></textarea>
+
+    <div class="finish-wrap">
+        <button class="finish" onclick="finishControl()">FINISH</button>
+    </div>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
+<script>
+const products = [
+"Salina","Neural","Marina","Lucid","Morpheus","Awake","Reverie","Helena",
+"Bergen","Trance","Lunar 22","Aeris","Dunna","Sandik","Nebbia","Polar",
+"Albarium 22","Argentinum","Avorio","Marmorio","Sabbia","Danae","Nacre",
+"Ava","Arga","Taga","Khalo","Nebu","Kovik","Trevi","Keon","Adia","Umber",
+"Grigio","Ceppo","Kreta","Soke","Grafite","Trilium","Kira","Laos","Bromo",
+"Eter","Kelya","Somnia","Laurent","Sirius","Domoos 25","Keena","Thala","Evok"
+];
+
+const list = document.getElementById("list");
+
+products.forEach(p => {
+    const div = document.createElement("div");
+    div.className = "product";
+    div.innerText = p;
+    div.onclick = () => div.classList.toggle("checked");
+    list.appendChild(div);
+});
+
+/* MODE */
+
+function toggleMode() {
+    document.body.classList.toggle("dark");
+}
+
+/* RESET */
+
+function resetAll() {
+    document.getElementById("partner").value = "";
+    document.getElementById("note").value = "";
+    document.querySelectorAll(".product").forEach(el => el.classList.remove("checked"));
+}
+
+/* PDF */
+
+function finishControl() {
+    const partner = document.getElementById("partner").value || "Kontrola";
+    const note = document.getElementById("note").value || "-";
+    const missing = [];
+
+    document.querySelectorAll(".product").forEach(el => {
+        if (!el.classList.contains("checked")) {
+            missing.push(el.innerText);
+        }
+    });
+
+    const { jsPDF } = window.jspdf;
+    const doc = new jsPDF();
+
+    const today = new Date();
+    const date = today.toLocaleDateString('sk-SK');
+
+    doc.setFontSize(18);
+    doc.text("Dekton Samples", 20, 20);
+
+    doc.setFontSize(12);
+    doc.text("Partner: " + partner, 20, 30);
+    doc.text("Dátum: " + date, 20, 38);
+
+    doc.setFontSize(14);
+    doc.text("Chýbajúce produkty:", 20, 55);
+
+    let y = 65;
+
+    if (missing.length === 0) {
+        doc.text("Žiadne chýbajúce produkty ✔", 20, y);
+        y += 10;
+    } else {
+        missing.forEach(m => {
+            doc.text("- " + m, 20, y);
+            y += 7;
+        });
+        y += 5;
+    }
+
+    doc.setFontSize(14);
+    doc.text("Poznámka:", 20, y);
+    y += 8;
+
+    doc.setFontSize(12);
+    doc.text(note, 20, y);
+
+    doc.save(partner + "_" + date.replace(/\./g, "-") + ".pdf");
+}
+</script>
+
+</body>
+</html>
